@@ -1,0 +1,485 @@
+{
+	"info": {
+		"_postman_id": "events-api-collection",
+		"name": "Events API - Microservicio de Reserva de Entradas",
+		"description": "Colección de endpoints para el microservicio Events con autenticación AWS Cognito",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Autenticación Cognito",
+			"description": "Endpoints para obtener el token de acceso",
+			"item": [
+				{
+					"name": "1.1 Obtener Access Token",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "authorization_code"
+								},
+								{
+									"key": "client_id",
+									"value": "3gv2oqe4niko3s47srn1kitsk6"
+								},
+								{
+									"key": "client_secret",
+									"value": "14qdd388f1j6fge52el3l5r2ouvcg5sperlno3701t2jj1chgeiu"
+								},
+								{
+									"key": "code",
+									"value": "<REEMPLAZA_CON_TU_CODE>"
+								},
+								{
+									"key": "redirect_uri",
+									"value": "https://d84l1y8p4kdic.cloudfront.net"
+								}
+							]
+						},
+						"url": {
+							"raw": "https://us-east-1yzwnali2a.auth.us-east-1.amazoncognito.com/oauth2/token",
+							"protocol": "https",
+							"host": [
+								"us-east-1yzwnali2a",
+								"auth",
+								"us-east-1",
+								"amazoncognito",
+								"com"
+							],
+							"path": [
+								"oauth2",
+								"token"
+							]
+						},
+						"description": "Intercambia el authorization code por un access token.\n\n1. Primero abre este enlace en tu navegador:\nhttps://us-east-1yzwnali2a.auth.us-east-1.amazoncognito.com/login?client_id=3gv2oqe4niko3s47srn1kitsk6&response_type=code&scope=email+openid+phone&redirect_uri=https%3A%2F%2Fd84l1y8p4kdic.cloudfront.net\n\n2. Haz clic en \"Sign up\" y crea tu usuario, luego inicia sesión\n\n3. Serás redireccionado a: https://d84l1y8p4kdic.cloudfront.net/?code=XXXXX\n\n4. Copia el valor de 'code' y pégalo en el campo 'code' de abajo\n\n5. Ejecuta esta request\n\n6. Del response, copia el valor de 'access_token' y úsalo en las otras requests como {{ACCESS_TOKEN}}"
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Eventos (Públicos)",
+			"description": "Endpoints para listar eventos - NO requieren autenticación",
+			"item": [
+				{
+					"name": "2.1 GET /api/events - Listar todos los eventos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/events",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"events"
+							]
+						},
+						"description": "Obtiene la lista de todos los eventos disponibles.\n\n**Acceso:** Público (sin token)\n**HTTP:** 200 OK"
+					}
+				},
+				{
+					"name": "2.2 GET /api/events/{id} - Obtener evento por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/events/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"events",
+								"1"
+							]
+						},
+						"description": "Obtiene los detalles de un evento específico.\n\n**Acceso:** Público (sin token)\n**HTTP:** 200 OK (si existe) | 404 Not Found (si no existe)"
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Eventos (Privados)",
+			"description": "Endpoints para crear eventos - REQUIEREN autenticación Cognito",
+			"item": [
+				{
+					"name": "3.1 POST /api/events - Crear evento",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ACCESS_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Rock Concert 2026\",\n  \"venue\": \"Madison Square Garden\",\n  \"totalTickets\": 1000\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/events",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"events"
+							]
+						},
+						"description": "Crea un nuevo evento.\n\n**Acceso:** Privado (requiere token)\n**HTTP:** 201 Created\n\n**Validaciones:**\n- name: no puede estar vacío\n- venue: no puede estar vacío\n- totalTickets: debe ser >= 1\n\n**availableTickets se inicializa igual a totalTickets**"
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Asistentes",
+			"description": "Endpoints para crear y consultar asistentes - REQUIEREN autenticación",
+			"item": [
+				{
+					"name": "4.1 POST /api/attendees - Crear asistente",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ACCESS_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/attendees",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"attendees"
+							]
+						},
+						"description": "Crea un nuevo asistente.\n\n**Acceso:** Privado (requiere token)\n**HTTP:** 201 Created\n\n**Validaciones:**\n- name: no puede estar vacío\n- email: no puede estar vacío"
+					}
+				},
+				{
+					"name": "4.2 GET /api/attendees/{id} - Obtener asistente",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ACCESS_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/api/attendees/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"attendees",
+								"1"
+							]
+						},
+						"description": "Obtiene un asistente por ID.\n\n**Acceso:** Privado (requiere token)\n**HTTP:** 200 OK | 404 Not Found"
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Reservaciones",
+			"description": "Endpoints para reservar y cancelar entradas - REQUIEREN autenticación",
+			"item": [
+				{
+					"name": "5.1 POST /api/reservations - Crear reserva",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ACCESS_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"attendeeId\": 1,\n  \"eventId\": 1\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/reservations",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"reservations"
+							]
+						},
+						"description": "Crea una nueva reserva de entrada.\n\n**Acceso:** Privado (requiere token)\n**HTTP:** 201 Created\n\n**Validaciones:**\n1. El asistente debe existir → 404 AttendeeNotFoundException\n2. El evento debe existir → 404 EventNotFoundException\n3. El evento debe tener availableTickets > 0 → 409 SoldOutException\n4. El asistente no puede tener más de 4 reservas ACTIVE → 409 ReservationLimitExceededException\n\n**Si pasa todas las validaciones:**\n- status = ACTIVE\n- availableTickets del evento se decrementa en 1\n- createdAt = ahora"
+					}
+				},
+				{
+					"name": "5.2 GET /api/reservations - Listar todas las reservas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ACCESS_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/api/reservations",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"reservations"
+							]
+						},
+						"description": "Obtiene la lista de todas las reservas.\n\n**Acceso:** Privado (requiere token)\n**HTTP:** 200 OK"
+					}
+				},
+				{
+					"name": "5.3 GET /api/reservations/{id} - Obtener reserva por ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ACCESS_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/api/reservations/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"reservations",
+								"1"
+							]
+						},
+						"description": "Obtiene una reserva específica por ID.\n\n**Acceso:** Privado (requiere token)\n**HTTP:** 200 OK | 404 Not Found"
+					}
+				},
+				{
+					"name": "5.4 PUT /api/reservations/{id}/cancel - Cancelar reserva",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ACCESS_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/api/reservations/1/cancel",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"reservations",
+								"1",
+								"cancel"
+							]
+						},
+						"description": "Cancela una reserva existente.\n\n**Acceso:** Privado (requiere token)\n**HTTP:** 200 OK\n\n**Validaciones:**\n1. La reserva debe existir → 404 ReservationNotFoundException\n2. La reserva debe estar en status ACTIVE → 409 ReservationAlreadyCancelledException\n\n**Si pasa todas las validaciones:**\n- status = CANCELLED\n- availableTickets del evento se incrementa en 1"
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Escenarios de Error",
+			"description": "Ejemplos de requests que generarán errores",
+			"item": [
+				{
+					"name": "6.1 POST /api/events - SIN TOKEN (401 Unauthorized)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Rock Concert\",\n  \"venue\": \"Madison Square Garden\",\n  \"totalTickets\": 1000\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/events",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"events"
+							]
+						},
+						"description": "Intenta crear un evento SIN token de autenticación.\n\n**Resultado esperado:** 401 Unauthorized\n\nEsto demuestra que los endpoints privados están protegidos."
+					}
+				},
+				{
+					"name": "6.2 POST /api/attendees - Nombre en blanco (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ACCESS_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"\",\n  \"email\": \"john@example.com\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/attendees",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"attendees"
+							]
+						},
+						"description": "Intenta crear un asistente con nombre en blanco.\n\n**Resultado esperado:** 400 BlankFieldException"
+					}
+				},
+				{
+					"name": "6.3 POST /api/events - Total tickets < 1 (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ACCESS_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Rock Concert\",\n  \"venue\": \"Madison Square Garden\",\n  \"totalTickets\": 0\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/events",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"events"
+							]
+						},
+						"description": "Intenta crear un evento con 0 tickets.\n\n**Resultado esperado:** 400 InvalidCapacityException"
+					}
+				},
+				{
+					"name": "6.4 POST /api/reservations - Attendee no existe (404)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ACCESS_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"attendeeId\": 99999,\n  \"eventId\": 1\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/reservations",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"reservations"
+							]
+						},
+						"description": "Intenta crear una reserva para un asistente que no existe.\n\n**Resultado esperado:** 404 AttendeeNotFoundException"
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "ACCESS_TOKEN",
+			"value": "",
+			"type": "string",
+			"description": "Token de acceso de Cognito. Obtén uno usando el endpoint '1.1 Obtener Access Token', luego copia el valor de 'access_token' del response y pégalo aquí."
+		},
+		{
+			"key": "BASE_URL",
+			"value": "http://localhost:8080",
+			"type": "string",
+			"description": "URL base de la aplicación. Por defecto: http://localhost:8080"
+		}
+	]
+}

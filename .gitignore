@@ -1,0 +1,44 @@
+# Maven
+target/
+.m2/
+*.jar
+*.war
+*.ear
+*.zip
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Build
+build/
+.gradle
+.gradle/
+
+# Test coverage
+*.exec
+jacoco.exec
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+*.tmp
+
+# H2 Database
+*.db
+*.mv.db
+
+# Environment
+.env
+.env.local
